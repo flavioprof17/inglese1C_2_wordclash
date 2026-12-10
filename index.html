@@ -9,7 +9,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;font-family:var(--font);color:var(--ink);background:#1b1640;-webkit-user-select:none;user-select:none}
 button{font-family:var(--font);touch-action:manipulation;cursor:pointer}
-canvas#game{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;transition:filter .3s}
+canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;transition:filter .3s}
 canvas#game.frozen{filter:grayscale(.75) blur(2px) brightness(.85)}
 .screen{position:fixed;inset:0;display:none;overflow:auto;-webkit-overflow-scrolling:touch}
 .screen.on{display:block}
@@ -149,6 +149,62 @@ table.rep{border-collapse:collapse;width:100%;font-size:16px}
 table.rep td,table.rep th{border:1px solid #bbb;padding:6px;text-align:center}
 table.rep td:first-child{text-align:left}
 .toggleRow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #ddd}
+/* ---------- SMARTPHONE ---------- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (max-width:600px){
+.pill{font-size:15px;padding:6px 12px}
+.topbar{padding:8px 10px}
+.logo h1{font-size:34px}
+.logo p{font-size:14px}.logo p.firma{font-size:14px}
+.zones{padding:0 10px 20px;gap:12px;grid-template-columns:1fr}
+.zone{padding:10px;border-radius:18px}
+.zone h2{font-size:17px;margin-bottom:6px}
+.node{font-size:15px;min-height:52px;padding:8px 10px;gap:10px;margin:6px 0}
+.node .num{width:34px;height:34px;font-size:16px}
+.node .nt small{font-size:12.5px}
+.node .st{font-size:15px}
+.bottomBtns{padding:0 10px;grid-template-columns:1fr}
+.big{font-size:16px;padding:11px 12px;min-height:50px;border-radius:14px}
+.firmaBox{font-size:14px}
+.panelWrap{padding:10px 8px 30px}
+.panel{font-size:15.5px;padding:14px 14px;border-radius:18px}
+.panel div[style*="font-size:17px"]{font-size:14.5px!important}
+.panel h2{font-size:21px}
+.ricorda{font-size:15px;padding:8px 10px}
+.ricorda b.t{font-size:13px}
+.ricorda table{width:100%}
+.ricorda td,.ricorda th{padding:4px 5px}
+.example,.reward{padding:8px 10px}
+.brCard{width:92px;font-size:12.5px;padding:4px}
+.brCard canvas{width:78px;height:70px}
+.row{gap:8px}
+#hud.on{padding:6px 6px;gap:5px}
+#hud .pill{font-size:13px;padding:4px 9px}
+#hud button{font-size:14px;padding:5px 9px;min-height:36px;border-radius:12px}
+.prog{width:60px;height:10px}
+#touch{right:10px;bottom:calc(12px + env(safe-area-inset-bottom));gap:10px}
+#touch button{width:76px;height:76px;font-size:12px;letter-spacing:-.3px;padding:0;border-width:3px}
+#touch #tSuper{width:62px;height:62px}
+.qcard{font-size:17px;padding:52px 10px 30px}
+.qtop{font-size:13px}
+.consegna{font-size:16.5px}
+.mini{font-size:14px;min-height:36px;padding:4px 8px}
+.sent{font-size:20px;padding:10px 12px}
+.sent .ctx{font-size:16px}
+.gap{min-width:70px}
+.helps button{font-size:14px;min-height:40px;padding:6px 10px}
+.opts{gap:10px;margin:10px 0}
+.opt{font-size:19px;min-height:54px;border-width:3px;border-radius:14px}
+.opt.s{font-size:16px;padding:10px 12px}
+.fb{font-size:16px;padding:8px 10px}
+.tile{font-size:16px;padding:7px 10px;min-height:46px}
+.tiles{gap:7px}
+.dlg{font-size:14.5px}
+.col{font-size:13px}.col .ch{font-size:13px}.col .itm{font-size:14px}
+.stars{font-size:42px}
+table.rep{font-size:12.5px}
+#banner{font-size:44px}
+}
 </style>
 </head>
 <body>
@@ -565,10 +621,10 @@ function bindDialogSpeak(root){root.querySelectorAll('[data-dl]').forEach(b=>b.o
    ========================================================= */
 const cv=$('game'),cx=cv.getContext('2d');let W=0,H=0,DPR=1;
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);if(G)layoutArena()}
-addEventListener('resize',resize);
+addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,250));if(window.visualViewport)visualViewport.addEventListener('resize',resize);
 const LAYOUTS=[[[.17,.24,.07,.26],[.76,.24,.07,.26],[.40,.74,.20,.07],[.43,.10,.14,.07],[.08,.74,.10,.09],[.82,.74,.10,.09]],[[.24,.28,.12,.09],[.64,.28,.12,.09],[.24,.66,.12,.09],[.64,.66,.12,.09],[.47,.04,.06,.14],[.47,.84,.06,.13]]];
 let G=null;
-function layoutArena(){const hh=$('hud').offsetHeight;const top=Math.max(IS_TOUCH?96:70,hh+8);G.AR={x:10,y:top,w:W-20,h:H-top-10};const A=G.AR;G.obst=LAYOUTS[G.zone.lay].map(o=>({x:A.x+o[0]*A.w,y:A.y+o[1]*A.h,w:Math.max(30,o[2]*A.w),h:Math.max(30,o[3]*A.h)}))}
+function layoutArena(){const hh=$('hud').offsetHeight;const top=Math.max(IS_TOUCH?(W<600?70:96):70,hh+6);G.AR={x:10,y:top,w:W-20,h:H-top-10};const A=G.AR;G.obst=LAYOUTS[G.zone.lay].map(o=>({x:A.x+o[0]*A.w,y:A.y+o[1]*A.h,w:Math.max(30,o[2]*A.w),h:Math.max(30,o[3]*A.h)}))}
 function startMatch(ex){
  const final=ex==='final';const z=final?BOSSZONE:zoneOf(ex);
  G={ex,final,zone:z,queue:[],bossQueue:[],phase:'practice',E:[],B:[],parts:[],gems:[],texts:[],timers:[],t:0,frozen:false,shake:0,correct:0,first:0,firstTot:0,coins:0,spawnT:.8,bossHits:0,gemTimer:0,ended:false,boss:null,mainTotal:0,mainDone:0};
