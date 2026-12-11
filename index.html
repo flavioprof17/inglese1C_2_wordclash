@@ -631,15 +631,15 @@ function startMatch(ex){
  const pl=BR[S.sel];G.P={x:0,y:0,r:22,id:S.sel,skin:skinOf(S.sel),hp:100,hurtT:9,inv:1,face:0,cd:0,sup:0,alive:true,respawn:0,moving:false,dash:0};
  show('arena');resize();layoutArena();G.P.x=G.AR.x+G.AR.w/2;G.P.y=G.AR.y+G.AR.h*.5;
  if(final){
-  const un=shuffle(unlearned()).map(id=>BYID[id]).filter(i=>i.ex!==9||i.t!=='photo').slice(0,6);
-  const list=un.slice();shuffle(ORDER).forEach(e=>{if(list.length<12){const c=shuffle(ITEMS.filter(i=>i.ex===e&&!list.includes(i)))[0];if(c)list.push(c)}});
-  while(list.length<12){const c=ITEMS[Math.floor(Math.random()*ITEMS.length)];if(!list.includes(c))list.push(c)}
+  const un=shuffle(unlearned()).map(id=>BYID[id]).filter(i=>i.ex!==9||i.t!=='photo').slice(0,4);
+  const list=un.slice();shuffle(ORDER).forEach(e=>{if(list.length<8){const c=shuffle(ITEMS.filter(i=>i.ex===e&&!list.includes(i)))[0];if(c)list.push(c)}});
+  while(list.length<8){const c=ITEMS[Math.floor(Math.random()*ITEMS.length)];if(!list.includes(c))list.push(c)}
   G.bossQueue=shuffle(list).map(it=>({it}));G.mainTotal=G.bossQueue.length;G.phase='boss';spawnBoss(true);
  }else{
-  const pool=shuffle(ITEMS.filter(i=>i.ex===ex));const nP=ex===10?8:7;const prac=pool.slice(0,nP);
-  const rev=pickReview(ex,2).map(it=>({it,rev:true}));
+  const pool=shuffle(ITEMS.filter(i=>i.ex===ex));const nP=ex===10?6:5;const prac=pool.slice(0,nP);
+  const rev=pickReview(ex,1).map(it=>({it,rev:true}));
   G.queue=rev.concat(prac.map(it=>({it})));
-  if(ex!==9&&ex!==10){const rest=pool.slice(nP);G.bossQueue=rest.concat(shuffle(prac)).slice(0,5).map(it=>({it}))}
+  if(ex!==9&&ex!==10){const rest=pool.slice(nP);G.bossQueue=rest.concat(shuffle(prac)).slice(0,3).map(it=>({it}))}
   G.mainTotal=G.queue.length+G.bossQueue.length+((ex===9||ex===10)?1:0);
  }
  show('arena');cv.classList.remove('frozen');$('hudMap').textContent=final?'👹 Boss finale':(ex+'. '+EX[ex].map);updHud();banner(final?'BOSS FINALE!':'FIGHT!');
@@ -688,7 +688,7 @@ function useSuper(){if(!G||G.frozen||!G.P.alive||G.P.sup<100)return;const P=G.P,
 function explode(x,y,R,d,col){SFX.boom();shake(8);parts(x,y,S.fx?36:8,col,320,.6);G.parts.push({ring:true,x,y,r:10,R,life:.35,max:.35,col});
  if(d>0)for(const e of G.E.slice()){const dd=Math.hypot(e.x-x,e.y-y);if(dd<R+e.r){hurtEnemy(e,d,Math.atan2(e.y-y,e.x-x),3)}}}
 function hurtEnemy(e,d,ang,hits){e.flash=.1;floatText(e.x,e.y-e.r,Math.round(d),'#fff');parts(e.x,e.y,5,'#c9a2ff',160,.3);SFX.hit();
- if(e.boss){G.bossHits+=hits||1;e.kx+=Math.cos(ang)*40;e.ky+=Math.sin(ang)*40;if(G.bossHits>=4&&G.gems.length===0&&G.bossQueue.length&&!G.boss.dying){G.bossHits=0;dropGem(e.x+rnd(-40,40),e.y+e.r+30)}return}
+ if(e.boss){G.bossHits+=hits||1;e.kx+=Math.cos(ang)*40;e.ky+=Math.sin(ang)*40;if(G.bossHits>=3&&G.gems.length===0&&G.bossQueue.length&&!G.boss.dying){G.bossHits=0;dropGem(e.x+rnd(-40,40),e.y+e.r+30)}return}
  e.hp-=d;e.kx+=Math.cos(ang)*160;e.ky+=Math.sin(ang)*160;
  if(e.hp<=0){G.E.splice(G.E.indexOf(e),1);parts(e.x,e.y,S.fx?22:6,'#8e5bd6',260,.5);shake(4);
   if(G.phase==='practice'&&G.queue.length>0&&G.gems.length===0)dropGem(e.x,e.y);else{G.coins+=1;floatText(e.x,e.y,'+1 🪙','#ffd23f')}}}
@@ -700,7 +700,7 @@ function collide(o){const A=G.AR;for(const r of G.obst){const qx=clamp(o.x,r.x,r
  o.x=clamp(o.x,A.x+o.r,A.x+A.w-o.r);o.y=clamp(o.y,A.y+o.r,A.y+A.h-o.r)}
 function inWall(x,y){for(const r of G.obst)if(x>r.x&&x<r.x+r.w&&y>r.y&&y<r.y+r.h)return true;return false}
 function spawnMute(){const A=G.AR,P=G.P;let x,y,k=0;do{const s=Math.floor(Math.random()*4);x=s<2?A.x+rnd(30,A.w-30):(s===2?A.x+30:A.x+A.w-30);y=s>=2?A.y+rnd(30,A.h-30):(s===0?A.y+30:A.y+A.h-30);k++}while((Math.hypot(x-P.x,y-P.y)<260||inWall(x,y))&&k<30);
- const e={x,y,r:19,hp:G.final?40:30,kx:0,ky:0,cd:rnd(1.5,3),flash:0,face:0,spawn:.5};collide(e);G.E.push(e);parts(x,y,10,'#c9a2ff',120,.4)}
+ const e={x,y,r:19,hp:G.final?28:20,kx:0,ky:0,cd:rnd(1.5,3),flash:0,face:0,spawn:.5};collide(e);G.E.push(e);parts(x,y,10,'#c9a2ff',120,.4)}
 function spawnBoss(prof){const A=G.AR;const e={x:A.x+A.w/2,y:A.y+A.h*.22,r:prof?50:42,hp:1e9,kx:0,ky:0,cd:2,flash:0,face:Math.PI/2,boss:true,prof:!!prof,spawn:.8};collide(e);G.E.push(e);G.boss=e;G.bossHits=2;shake(12);SFX.boom();if(!prof)banner('MINI-BOSS!','#ff7ac4')}
 
 /* ---------- loop ---------- */
@@ -720,7 +720,7 @@ function update(dt){const P=G.P,A=G.AR;G.t+=dt;
   if(P.inv>0)P.inv-=dt;P.hurtT+=dt;if(P.hurtT>2.5&&P.hp<100)P.hp=Math.min(100,P.hp+14*dt)}
  // nemici
  G.spawnT-=dt;const maxE=G.phase==='boss'?2:3;const minions=G.E.filter(e=>!e.boss).length;
- if(G.spawnT<=0&&minions<maxE&&!(G.boss&&G.boss.dying)){spawnMute();G.spawnT=G.phase==='boss'?4:1.6}
+ if(G.spawnT<=0&&minions<maxE&&!(G.boss&&G.boss.dying)){spawnMute();G.spawnT=G.phase==='boss'?3.5:1.2}
  for(const e of G.E){if(e.spawn>0){e.spawn-=dt;continue}const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||1;e.face=Math.atan2(dy,dx);
   const sp=e.boss?55:75;let vx=0,vy=0;if(e.dying){}else if(d>(e.boss?220:170)){vx=dx/d*sp;vy=dy/d*sp}else{vx=-dy/d*sp*.7*Math.sign(Math.sin(G.t*.7+e.x));vy=dx/d*sp*.7*Math.sign(Math.sin(G.t*.7+e.x))}
   e.x+=(vx+e.kx)*dt;e.y+=(vy+e.ky)*dt;e.kx*=Math.pow(.02,dt);e.ky*=Math.pow(.02,dt);collide(e);if(e.flash>0)e.flash-=dt;
@@ -737,7 +737,7 @@ function update(dt){const P=G.P,A=G.AR;G.t+=dt;
  G.gemTimer+=dt;
  for(const g of G.gems.slice()){g.t+=dt;if(P.alive&&Math.hypot(P.x-g.x,P.y-g.y)<P.r+g.r+6){G.gems.splice(G.gems.indexOf(g),1);SFX.gem();parts(g.x,g.y,16,'#5ff3ff',200,.4);pickGem();return}}
  // rete di sicurezza: gemma se non ne arrivano
- if(G.gems.length===0&&G.gemTimer>9&&((G.phase==='practice'&&G.queue.length)||(G.phase==='boss'&&G.bossQueue.length&&G.boss&&!G.boss.dying))){const src=G.boss&&G.phase==='boss'?G.boss:{x:A.x+A.w/2,y:A.y+A.h*.3};dropGem(src.x+rnd(-60,60),src.y+70)}
+ if(G.gems.length===0&&G.gemTimer>6&&((G.phase==='practice'&&G.queue.length)||(G.phase==='boss'&&G.bossQueue.length&&G.boss&&!G.boss.dying))){const src=G.boss&&G.phase==='boss'?G.boss:{x:A.x+A.w/2,y:A.y+A.h*.3};dropGem(src.x+rnd(-60,60),src.y+70)}
  // fine fase allenamento
  if(G.phase==='practice'&&G.queue.length===0&&G.gems.length===0){
   if(G.ex===9||G.ex===10){G.phase='chal';G.frozen=true;G.timers=[];setTimeout(()=>openChallenge(G.ex),600);banner('SFIDA FINALE!')}
@@ -849,7 +849,7 @@ function afterAnswer(entry,res){const it=entry.it,s=st(it.id),E=exs(it.ex);
  if(res.first){G.correct++;P.sup=Math.min(100,P.sup+50);const c=entry.revenge?10:5;G.coins+=c;floatText(P.x,P.y-50,'+'+c+' 🪙','#ffd23f');parts(P.x,P.y,S.fx?40:10,'#ffe066',300,.7);
   if(entry.revenge)banner('REVENGE!','#ff7ac4');else if(P.sup>=100)banner('SUPER PRONTA!','#ffe066');
   if(G.phase==='boss'&&G.boss){explode(G.boss.x,G.boss.y,60,0,'#ff4d6d');floatText(G.boss.x,G.boss.y-60,'SCUDO -1','#ff4d6d')}}
- else{const qd=G.phase==='boss'?G.bossQueue:G.queue;const pos=Math.min(qd.length,2+Math.floor(Math.random()*2));qd.splice(pos,0,{it,revenge:true,mirror:entry.mirror!=null?!entry.mirror:null})}
+ else if(!entry.revenge){const qd=G.phase==='boss'?G.bossQueue:G.queue;const pos=Math.min(qd.length,2+Math.floor(Math.random()*2));qd.splice(pos,0,{it,revenge:true,mirror:entry.mirror!=null?!entry.mirror:null})}
  save();G.frozen=false;G.gemTimer=0;updHud();
  if(G.phase==='boss'&&G.bossQueue.length===0&&G.boss){const b=G.boss;b.dying=true;G.B=G.B.filter(x=>x.from==='p');banner(G.final?'HAI VINTO!':'BOSS SCONFITTO!');
   for(let i=0;i<6;i++)G.timers.push({t:i*.18,fn:()=>explode(b.x+rnd(-40,40),b.y+rnd(-40,40),70,0,['#ff4d6d','#ffe066','#7cff6b'][i%3])});
